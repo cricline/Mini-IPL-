@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="hi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>IPL 2026 - User Panel</title>
+    <!-- Inter Font Family -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --primary-bg: #ffffff;
+            --secondary-bg: #f2f4f7;
+            --border-color: #e3e6e8;
+            --text-main: #2b2c2d;
+            --text-light: #66676a;
+            --accent: #03a9f4;
+            --w-color: #00a65a;
+            --l-color: #dd4b39;
+            --nr-color: #8b4513;
+        }
+
+        * { 
+            font-family: 'Inter', sans-serif; 
+            box-sizing: border-box; 
+            -webkit-tap-highlight-color: transparent; 
+        }
+
+        body { 
+            background: var(--primary-bg); 
+            margin: 0; 
+            color: var(--text-main); 
+        }
+
+        /* Navigation Tabs */
+        .nav-tabs {
+            display: flex;
+            background: #fff;
+            border-bottom: 1px solid var(--border-color);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 16px 0;
+            font-size: 15px;
+            font-weight: 700;
+            color: var(--text-light);
+            cursor: pointer;
+            text-transform: uppercase;
+        }
+        .tab-item.active {
+            color: var(--text-main);
+            border-bottom: 3px solid var(--accent);
+        }
+
+        .container { padding: 0; max-width: 900px; margin: auto; }
+        .view { display: none; }
+        .view.active { display: block; }
+
+        /* Dropdown Selector */
+        .header-selector {
+            padding: 12px 15px;
+            background: var(--secondary-bg);
+            border-bottom: 1px solid var(--border-color);
+        }
+        select {
+            width: 100%;
+            padding: 12px;
+            border-radius: 8px;
+            border: 1px solid var(--border-color);
+            font-size: 16px;
+            font-weight: 600;
+            background-color: white;
+            color: var(--text-main);
+            outline: none;
+        }
+
+        /* Table Styling */
+        .table-wrapper { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+        table { width: 100%; border-collapse: collapse; min-width: 750px; }
+        
+        th { 
+            background: #f8f9fa; 
+            color: var(--text-light); 
+            font-size: 13px; 
+            font-weight: 700; 
+            text-align: center; 
+            padding: 12px 8px; 
+            text-transform: uppercase;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        td { 
+            padding: 15px 8px; 
+            text-align: center; 
+            font-size: 15px; /* Uniform large font size */
+            font-weight: 500;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--text-main); /* Uniform color for all data */
+        }
+
+        /* Team Cell with uniform color */
+        .team-cell { 
+            text-align: left; 
+            padding-left: 15px; 
+            font-weight: 700; 
+            color: var(--text-main); 
+            cursor: pointer;
+        }
+
+        .status-q { color: var(--w-color); font-weight: 800; }
+        .status-e { color: var(--l-color); font-weight: 800; }
+        
+        .pos-cell { font-weight: 600; color: #888; width: 45px; }
+        .pts-cell { font-weight: 800; background: #fcfcfc; }
+
+        /* Form Boxes (Outline) */
+        .form-container { display: flex; gap: 5px; justify-content: center; }
+        .res-box {
+            width: 24px;
+            height: 24px;
+            line-height: 22px;
+            text-align: center;
+            font-size: 12px;
+            font-weight: 800;
+            border-radius: 4px;
+            display: inline-block;
+        }
+        .res-w { border: 1.5px solid var(--w-color); color: var(--w-color); }
+        .res-l { border: 1.5px solid var(--l-color); color: var(--l-color); }
+        .res-nr { border: 1.5px solid var(--nr-color); color: var(--nr-color); }
+
+        /* Career Modal */
+        .modal { 
+            display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); 
+            z-index: 1000; padding: 20px; align-items: center; justify-content: center; 
+        }
+        .modal-content { 
+            background: white; width: 100%; max-width: 420px; padding: 25px; 
+            border-radius: 15px;
+        }
+        .stat-row { display: flex; justify-content: space-between; padding: 12px 0; border-bottom: 1px solid #f0f0f0; }
+        .stat-label { color: var(--text-light); font-size: 13px; font-weight: 600; text-transform: uppercase; }
+        .stat-val { font-weight: 700; font-size: 16px; }
+
+        /* Team Cards */
+        .team-card {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 18px;
+            border-bottom: 1px solid var(--border-color);
+            cursor: pointer;
+        }
+        .team-name-large { font-weight: 700; font-size: 18px; }
+    </style>
+</head>
+<body>
+
+<div class="nav-tabs">
+    <div class="tab-item active" onclick="showView('pt-view', this)">Points Table</div>
+    <div class="tab-item" onclick="showView('teams-view', this)">Teams</div>
+</div>
+
+<div class="container">
+    <!-- Points Table View -->
+    <div id="pt-view" class="view active">
+        <div class="header-selector">
+            <select id="tour-select" onchange="loadSelectedTour()"></select>
+        </div>
+        <div class="table-wrapper">
+            <table>
+                <thead>
+                    <tr>
+                        <th class="pos-cell">#</th>
+                        <th style="text-align: left; padding-left: 15px;">Team</th>
+                        <th>P</th>
+                        <th>W</th>
+                        <th>L</th>
+                        <th>NR</th>
+                        <th class="pts-cell">Pts</th>
+                        <th>NRR</th>
+                        <th>For</th>
+                        <th>Against</th>
+                        <th>Form</th>
+                    </tr>
+                </thead>
+                <tbody id="pt-body"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Teams List View -->
+    <div id="teams-view" class="view">
+        <div id="teams-list"></div>
+    </div>
+</div>
+
+<!-- Modal -->
+<div id="stats-modal" class="modal" onclick="closeModal()">
+    <div class="modal-content" onclick="event.stopPropagation()" id="modal-body"></div>
+</div>
+
+<script>
+    const defaultIPL = [
+        { n: 'RR', c: '#ea1a85' }, { n: 'PBKS', c: '#dd1f2d' },
+        { n: 'RCB', c: '#d11d26' }, { n: 'DC', c: '#005ea8' },
+        { n: 'SRH', c: '#ff8228' }, { n: 'GT', c: '#1b2133' },
+        { n: 'LSG', c: '#00d2ff' }, { n: 'MI', c: '#004ba0' },
+        { n: 'KKR', c: '#3a225d' }, { n: 'CSK', c: '#fdb913' }
+    ];
+
+    let tours = JSON.parse(localStorage.getItem('ipl_v13')) || [];
+
+    function showView(id, btn) {
+        document.querySelectorAll('.view').forEach(v => v.classList.remove('active'));
+        document.getElementById(id).classList.add('active');
+        document.querySelectorAll('.tab-item').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        if(id === 'teams-view') renderTeamsList();
+    }
+
+    function init() {
+        const select = document.getElementById('tour-select');
+        if(tours.length > 0) {
+            select.innerHTML = tours.map((t, i) => `<option value="${i}">${t.name}</option>`).join('');
+            loadSelectedTour();
+        } else {
+            select.innerHTML = `<option>No Tournaments Available</option>`;
+            document.getElementById('pt-body').innerHTML = '<tr><td colspan="11">Data not found</td></tr>';
+        }
+    }
+
+    function loadSelectedTour() {
+        const idx = document.getElementById('tour-select').value;
+        const tour = tours[idx];
+        if(tour) renderTable(tour);
+    }
+
+    function renderTable(tour) {
+        const tbody = document.getElementById('pt-body');
+        tbody.innerHTML = '';
+
+        let sorted = [...tour.teams].sort((a,b) => {
+            const nrrA = (a.rs/(a.bf/6||1)) - (a.rc/(a.bb/6||1));
+            const nrrB = (b.rs/(b.bf/6||1)) - (b.rc/(b.bb/6||1));
+            return (b.pts !== a.pts) ? b.pts-a.pts : nrrB - nrrA;
+        });
+
+        sorted.forEach((t, i) => {
+            const nrr = ((t.rs/(t.bf/6||1)) - (t.rc/(t.bb/6||1))).toFixed(3);
+            
+            // Format: TEAM (Q) or TEAM (E)
+            let statusLabel = '';
+            if(t.q) statusLabel = ' <span class="status-q">(Q)</span>';
+            if(t.e) statusLabel = ' <span class="status-e">(E)</span>';
+
+            let form = [];
+            tour.matches.forEach(m => {
+                if(m.t1 === t.n || m.t2 === t.n) {
+                    if(m.win === 'NR') form.push('NR');
+                    else if(m.win === t.n) form.push('W');
+                    else form.push('L');
+                }
+            });
+            const last5 = form.slice(-5).map(r => `<span class="res-box res-${r.toLowerCase()}">${r}</span>`).join('');
+
+            tbody.innerHTML += `
+                <tr>
+                    <td class="pos-cell">${i+1}</td>
+                    <td class="team-cell" onclick="showTeamCareer('${t.n}')">${t.n}${statusLabel}</td>
+                    <td>${t.p}</td>
+                    <td>${t.w}</td>
+                    <td>${t.l}</td>
+                    <td>${t.nr}</td>
+                    <td class="pts-cell">${t.pts}</td>
+                    <td>${nrr}</td>
+                    <td>${t.rs}/${Math.floor(t.bf/6)}.${t.bf%6}</td>
+                    <td>${t.rc}/${Math.floor(t.bb/6)}.${t.bb%6}</td>
+                    <td><div class="form-container">${last5 || '-'}</div></td>
+                </tr>
+            `;
+        });
+    }
+
+    function renderTeamsList() {
+        const list = document.getElementById('teams-list');
+        list.innerHTML = '';
+        defaultIPL.forEach(t => {
+            let p=0, w=0, nr=0;
+            tours.forEach(tr => tr.matches.forEach(m => {
+                if(m.t1 === t.n || m.t2 === t.n) {
+                    p++; if(m.win === t.n) w++; else if(m.win === 'NR') nr++;
+                }
+            }));
+            const rat = p > 0 ? (((w * 1) + (nr * 0.5)) / p * 10).toFixed(1) : "0.0";
+            list.innerHTML += `
+                <div class="team-card" onclick="showTeamCareer('${t.n}')">
+                    <div class="team-name-large" style="color:${t.c}">${t.n}</div>
+                    <div style="font-weight:700; color:#666;">Rating ${rat}/10</div>
+                </div>`;
+        });
+    }
+
+    function showTeamCareer(name) {
+        let p=0, w=0, l=0, nr=0, rs=0, bf=0, rc=0, bb=0, wt=0, hi=0;
+        tours.forEach(tr => tr.matches.forEach(m => {
+            if(m.t1 === name || m.t2 === name) {
+                p++; const isT1 = (m.t1 === name);
+                if(m.win === 'NR') nr++; else if(m.win === name) w++; else l++;
+                const getB = (o) => (Math.floor(o)*6) + Math.round((o%1)*10);
+                if(isT1) { rs += m.t1s; bf += (m.t1w>=m.mw?(m.to*6):getB(m.t1o)); rc += m.t2s; bb += (m.t2w>=m.mw?(m.to*6):getB(m.t2o)); wt += m.t2w; if(m.t1s > hi) hi = m.t1s; }
+                else { rs += m.t2s; bf += (m.t2w>=m.mw?(m.to*6):getB(m.t2o)); rc += m.t1s; bb += (m.t1w>=m.mw?(m.to*6):getB(m.t1o)); wt += m.t1w; if(m.t2s > hi) hi = m.t2s; }
+            }
+        }));
+
+        document.getElementById('modal-body').innerHTML = `
+            <h2 style="margin:0 0 20px 0; text-align:center;">${name} Career</h2>
+            <div class="stat-row"><span class="stat-label">Played</span><span class="stat-val">${p}</span></div>
+            <div class="stat-row"><span class="stat-label">W / L / NR</span><span class="stat-val">${w} / ${l} / ${nr}</span></div>
+            <div class="stat-row"><span class="stat-label">Total Runs</span><span class="stat-val">${rs}</span></div>
+            <div class="stat-row"><span class="stat-label">Wickets</span><span class="stat-val">${wt}</span></div>
+            <div class="stat-row"><span class="stat-label">Eco</span><span class="stat-val">${bb>0?(rc/(bb/6)).toFixed(2):'0.00'}</span></div>
+            <button style="width:100%; padding:14px; margin-top:20px; border-radius:8px; border:none; background:#2b2c2d; color:white; font-weight:700;" onclick="closeModal()">CLOSE</button>
+        `;
+        document.getElementById('stats-modal').style.display = 'flex';
+    }
+
+    function closeModal() { document.getElementById('stats-modal').style.display = 'none'; }
+    window.onload = init;
+</script>
+</body>
+</html>
